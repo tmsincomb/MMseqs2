@@ -19,6 +19,7 @@ set(HAVE_S390X 0 CACHE BOOL "Have s390x architecture")
 set(NATIVE_ARCH 1 CACHE BOOL "Assume native architecture for SIMD. Use one of the HAVE_* options or set CMAKE_CXX_FLAGS to the appropriate flags if you disable this.")
 set(USE_SYSTEM_ZSTD 0 CACHE BOOL "Use zstd provided by system instead of bundled version")
 set(ENABLE_CUDA 0 CACHE BOOL "Enable CUDA")
+set(ENABLE_METAL 0 CACHE BOOL "Enable Metal GPU acceleration on macOS")
 set(FORCE_STATIC_DEPS 0 CACHE BOOL "Force static linking of deps")
 
 if(FORCE_STATIC_DEPS)
@@ -252,6 +253,15 @@ if (ENABLE_CUDA)
     include_directories(lib/libmarv/src)
     add_subdirectory(lib/libmarv/src EXCLUDE_FROM_ALL)
 endif ()
+
+# Add Metal support if enabled and on macOS
+if(APPLE AND ENABLE_METAL)
+    add_subdirectory(lib/libmetal)
+    if(HAVE_METAL)
+        add_definitions(-DHAVE_METAL)
+        message(STATUS "Metal GPU acceleration enabled")
+    endif()
+endif()
 
 add_subdirectory(lib/alp)
 add_subdirectory(lib/ksw2)
