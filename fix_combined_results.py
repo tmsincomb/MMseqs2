@@ -1,39 +1,20 @@
 #!/usr/bin/env python3
-"""Fix combined results format for RCSB scoring"""
-
-import csv
+import pandas as pd
 import argparse
 
-def fix_results(input_path='combined_results.tsv', output_path='combined_results_fixed.tsv'):
-    with open(input_path, 'r') as f, open(output_path, 'w') as out:
-        reader = csv.DictReader(f, delimiter='\t')
-        writer = csv.writer(out, delimiter='\t')
-        
-        # Write correct header
-        writer.writerow(['query', 'target', 'evalue', 'bits', 'alnlen', 'pident', 'qcov', 'tcov'])
-        
-        for row in reader:
-            # Calculate coverage (simplified - using alignment length / 120 as estimate)
-            alnlen = float(row.get('alnlen', 100))
-            qcov = min(100, (alnlen / 120) * 100)  # Assume average length ~120
-            tcov = qcov
-            
-            writer.writerow([
-                row['query'],
-                row['target'],
-                row.get('evalue', '1e-10'),
-                row.get('bits', '100'),
-                alnlen,
-                row.get('pident', '80'),
-                qcov,
-                tcov
-            ])
-    
-    print(f"Fixed combined results format: {output_path}")
+parser = argparse.ArgumentParser()
+parser.add_argument('--input', required=True)
+parser.add_argument('--output', required=True)
+args = parser.parse_args()
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--input', default='combined_results.tsv', help='Input combined results')
-    parser.add_argument('--output', default='combined_results_fixed.tsv', help='Output fixed results')
-    args = parser.parse_args()
-    fix_results(args.input, args.output)
+df = pd.read_csv(args.input, sep='\t')
+
+# Add coverage if missing
+if 'qcov' not in df.columns and all(c in df.columns for c in ['qstart', 'qend', 'alnlen']):
+    df['qcov'] = ((df['qend'] - df['qstart'] + 1) / df['alnlen'] * 100).fillna(0)
+if 'tcov' not in df.columns and all(c in df.columns for c in ['tstart', 'tend', 'alnlen']):
+    df['tcov'] = ((df['tend'] - df['tstart'] + 1) / df['alnlen'] * 100).fillna(0)
+
+df.sort_values(['query', 'evalue'], inplace=True)
+df.to_csv(args.output, sep='\t', index=False, float_format='%.2e')
+print(f"Fixed {len(df)} results")

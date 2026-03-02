@@ -53,6 +53,7 @@ set(util_source_files
         util/result2dnamsa.cpp
         util/result2flat.cpp
         util/result2msa.cpp
+        util/MetalResult2MSA.mm
         util/result2rbh.cpp
         util/result2profile.cpp
         util/result2repseq.cpp

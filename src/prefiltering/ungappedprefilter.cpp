@@ -31,6 +31,10 @@
 #include <signal.h>
 #endif
 
+#ifdef __APPLE__
+#include "MetalPrefilter.h"
+#endif
+
 #ifdef HAVE_CUDA
 
 volatile sig_atomic_t keepRunningClient = 1;
@@ -552,8 +556,12 @@ int prefilterInternal(int argc, const char **argv, const Command &command, int m
 #ifdef HAVE_CUDA
         runFilterOnGpu(par, subMat, qdbr, tdbr, sameDB,
                        resultWriter, evaluer, taxonomyHook);
+#elif defined(__APPLE__)
+        Debug(Debug::INFO) << "Using Metal GPU acceleration\n";
+        runFilterOnMetal(par, subMat, qdbr, tdbr, sameDB,
+                        resultWriter, evaluer, taxonomyHook);
 #else
-        Debug(Debug::ERROR) << "MMseqs2 was compiled without CUDA support\n";
+        Debug(Debug::ERROR) << "MMseqs2 was compiled without GPU support\n";
         EXIT(EXIT_FAILURE);
 #endif
     }else{

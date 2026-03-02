@@ -139,6 +139,12 @@ else ()
 endif ()
 
 target_link_libraries(mmseqs-framework tinyexpr ${ZSTD_LIBRARIES} microtar tantan)
+
+# Link Metal library if available on macOS
+if(APPLE AND HAVE_METAL)
+    target_link_libraries(mmseqs-framework libmetal)
+    target_include_directories(mmseqs-framework PUBLIC ${CMAKE_SOURCE_DIR}/lib/libmetal/include)
+endif()
 # if (CYGWIN)
 #     target_link_libraries(mmseqs-framework nedmalloc)
 # endif ()

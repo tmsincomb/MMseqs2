@@ -13,6 +13,10 @@
 #include <omp.h>
 #endif
 
+#ifdef __APPLE__
+#include "MetalResult2MSA.h"
+#endif
+
 int result2msa(int argc, const char **argv, const Command &command) {
     MMseqsMPI::init(argc, argv);
 
@@ -143,6 +147,19 @@ int result2msa(int argc, const char **argv, const Command &command) {
 
     const bool isFiltering = par.filterMsa != 0;
     Debug::Progress progress(dbSize - dbFrom);
+    
+#ifdef __APPLE__
+    // Use Metal GPU acceleration if requested
+    if (par.gpu) {
+        Debug(Debug::INFO) << "Using Metal GPU acceleration for MSA generation\n";
+        runResult2MSAOnMetal(par, &resultReader, qDbr, tDbr, queryHeaderReader, targetHeaderReader,
+                            resultWriter, &subMat, maxSequenceLength, maxSetSize);
+        
+        // Skip CPU processing
+        goto cleanup;
+    }
+#endif
+    
 #pragma omp parallel num_threads(localThreads)
     {
         unsigned int thread_idx = 0;
@@ -528,6 +545,8 @@ int result2msa(int argc, const char **argv, const Command &command) {
 
         delete[] kept;
     }
+    
+cleanup:
     resultWriter.close(true);
     if (shouldWriteNullByte == false) {
         FileUtil::remove(resultWriter.getIndexFileName());

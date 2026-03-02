@@ -5,6 +5,7 @@ set(prefiltering_header_files
         prefiltering/IndexBuilder.h
         prefiltering/IndexTable.h
         prefiltering/KmerGenerator.h
+        prefiltering/MetalPrefilter.h
         prefiltering/Prefiltering.h
         prefiltering/PrefilteringIndexReader.h
         prefiltering/QueryMatcher.h
@@ -22,6 +23,7 @@ set(prefiltering_source_files
         prefiltering/IndexBuilder.cpp
         prefiltering/KmerGenerator.cpp
         prefiltering/Main.cpp
+        prefiltering/MetalPrefilter.mm
         prefiltering/Prefiltering.cpp
         prefiltering/PrefilteringIndexReader.cpp
         prefiltering/QueryMatcher.cpp
